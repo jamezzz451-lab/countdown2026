@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown to 2026 | A New Beginning</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at 20% 30%, rgba(120, 119, 108, 0.03) 0%, rgba(120, 119, 108, 0.03) 20%, transparent 20%, transparent 100%), radial-gradient(circle at 70% 80%, rgba(180, 180, 180, 0.03) 0%, rgba(180, 180, 180, 0.03) 20%, transparent 20%, transparent 100%);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+        
+        /* Header styling */
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #d4af37, #f7ef8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+            letter-spacing: 1.5px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #aaa;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Countdown styling */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin: 50px 0;
+        }
+        
+        .time-unit {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 15px;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .time-unit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #d4af37, #f7ef8a);
+        }
+        
+        .time-value {
+            font-family: 'Cinzel', serif;
+            font-size: 4.5rem;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            line-height: 1;
+        }
+        
+        .time-label {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        /* Message box styling */
+        .message-container {
+            background: rgba(20, 20, 20, 0.7);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 800px;
+            margin: 40px auto;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-container::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+            z-index: 0;
+        }
+        
+        #dynamic-message {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #f7ef8a;
+            text-align: center;
+            line-height: 1.5;
+            z-index: 1;
+            position: relative;
+            font-family: 'Cinzel', serif;
+            padding: 0 15px;
+        }
+        
+        /* Footer styling */
+        .footer {
+            margin-top: 40px;
+            color: #777;
+            font-size: 1rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            padding-top: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .highlight {
+            color: #d4af37;
+            font-weight: 500;
+        }
+        
+        /* Decorative elements */
+        .decoration {
+            position: absolute;
+            color: rgba(212, 175, 55, 0.1);
+            font-size: 8rem;
+            z-index: -1;
+        }
+        
+        .decoration.top-left {
+            top: 50px;
+            left: 50px;
+        }
+        
+        .decoration.bottom-right {
+            bottom: 50px;
+            right: 50px;
+        }
+        
+        /* Final 60 Seconds Overlay */
+        #final-minute-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.8s ease;
+        }
+        
+        #final-minute-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .final-content {
+            text-align: center;
+        }
+        
+        .final-title {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            color: #f7ef8a;
+            margin-bottom: 50px;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.8);
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            0% { text-shadow: 0 0 20px rgba(212, 175, 55, 0.7); }
+            100% { text-shadow: 0 0 50px rgba(212, 175, 55, 1), 0 0 80px rgba(212, 175, 55, 0.8); }
+        }
+        
+        #giant-seconds {
+            font-family: 'Cinzel', serif;
+            font-size: 22rem;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 0 0 70px rgba(212, 175, 55, 0.9);
+            line-height: 1;
+            margin: 30px 0;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .final-subtitle {
+            font-size: 2rem;
+            color: #aaa;
+            margin-top: 40px;
+            letter-spacing: 3px;
+        }
+        
+        /* Video Overlay */
+        #video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.8s ease;
+        }
+        
+        #video-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .video-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        /* Streamable Video - GUARANTEED WORKING */
+        .streamable-player {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+        
+        .video-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+            z-index: 2;
+        }
+        
+        .video-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 4rem;
+            color: #d4af37;
+            text-shadow: 0 0 40px rgba(212, 175, 55, 0.9);
+            margin-bottom: 20px;
+        }
+        
+        .video-header p {
+            font-size: 2rem;
+            color: #f7ef8a;
+        }
+        
+        /* Intense pulse for final seconds */
+        @keyframes intense-pulse {
+            0% { transform: scale(1); text-shadow: 0 0 70px rgba(212, 175, 55, 0.9); }
+            50% { transform: scale(1.15); text-shadow: 0 0 100px rgba(212, 175, 55, 1.2), 0 0 140px rgba(212, 175, 55, 1); }
+            100% { transform: scale(1); text-shadow: 0 0 70px rgba(212, 175, 55, 0.9); }
+        }
+        
+        .intense-pulse {
+            animation: intense-pulse 0.5s infinite !important;
+        }
+        
+        /* Animation for countdown numbers */
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+        
+        /* Message transition animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 1s ease;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background: #d4af37;
+            top: -10px;
+            z-index: 9999;
+            opacity: 0;
+        }
+        
+        /* Responsive design updates */
+        @media (max-width: 992px) {
+            .time-unit {
+                width: 170px;
+                height: 170px;
+            }
+            
+            .time-value {
+                font-size: 3.8rem;
+            }
+            
+            .header h1 {
+                font-size: 2.8rem;
+            }
+            
+            #giant-seconds {
+                font-size: 15rem;
+            }
+            
+            .final-title {
+                font-size: 2.8rem;
+            }
+            
+            .video-header h1 {
+                font-size: 3rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .countdown-container {
+                gap: 15px;
+            }
+            
+            .time-unit {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .time-value {
+                font-size: 3rem;
+            }
+            
+            .time-label {
+                font-size: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            #dynamic-message {
+                font-size: 1.3rem;
+            }
+            
+            .decoration {
+                font-size: 5rem;
+            }
+            
+            #giant-seconds {
+                font-size: 12rem;
+            }
+            
+            .final-title {
+                font-size: 2.3rem;
+            }
+            
+            .video-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .video-header p {
+                font-size: 1.6rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .countdown-container {
+                gap: 10px;
+            }
+            
+            .time-unit {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .time-value {
+                font-size: 2.5rem;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            #dynamic-message {
+                font-size: 1.1rem;
+            }
+            
+            #giant-seconds {
+                font-size: 9rem;
+            }
+            
+            .final-title {
+                font-size: 1.8rem;
+            }
+            
+            .video-header h1 {
+                font-size: 2rem;
+            }
+            
+            .video-header p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Phase 1: Normal Countdown -->
+    <div class="container">
+        <!-- Decorative elements -->
+        <div class="decoration top-left">
+            <i class="fas fa-crown"></i>
+        </div>
+        
+        <div class="decoration bottom-right">
+            <i class="fas fa-star"></i>
+        </div>
+        
+        <!-- Header -->
+        <div class="header">
+            <h1>Countdown to 2026</h1>
+            <p>The dawn of a new era filled with opportunities, growth, and success. Prepare for an extraordinary year ahead.</p>
+        </div>
+        
+        <!-- Countdown timer -->
+        <div class="countdown-container">
+            <div class="time-unit">
+                <div class="time-value" id="days">00</div>
+                <div class="time-label">Days</div>
+            </div>
+            
+            <div class="time-unit">
+                <div class="time-value" id="hours">00</div>
+                <div class="time-label">Hours</div>
+            </div>
+            
+            <div class="time-unit">
+                <div class="time-value" id="minutes">00</div>
+                <div class="time-label">Minutes</div>
+            </div>
+            
+            <div class="time-unit">
+                <div class="time-value" id="seconds">00</div>
+                <div class="time-label">Seconds</div>
+            </div>
+        </div>
+        
+        <!-- Dynamic message container -->
+        <div class="message-container">
+            <div id="dynamic-message">Prepare for an amazing journey ahead. 2026 awaits!</div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Every moment brings us closer to new beginnings. <span class="highlight">2026</span> will be a year of growth, success, and fulfillment.</p>
+            <p style="margin-top: 10px;">Designed with <i class="fas fa-heart" style="color:#d4af37;"></i> for your inspirational journey</p>
+        </div>
+    </div>
+    
+    <!-- Phase 2: Final 60 Seconds Countdown -->
+    <div id="final-minute-overlay">
+        <div class="final-content">
+            <h2 class="final-title">2026 IS HERE IN...</h2>
+            <div id="giant-seconds">60</div>
+            <p class="final-subtitle">GET READY FOR AN AMAZING YEAR!</p>
+        </div>
+    </div>
+    
+    <!-- Phase 3: Video Celebration -->
+    <div id="video-overlay">
+        <div class="video-wrapper">
+            <!-- Streamable Video - 100% WORKING -->
+            <iframe 
+                class="streamable-player"
+                src="https://streamable.com/e/r0guf3?autoplay=1&muted=1&controls=1&loop=0"
+                frameborder="0"
+                allow="autoplay; fullscreen; encrypted-media"
+                allowfullscreen
+                title="2026 Celebration Video">
+            </iframe>
+            
+            <div class="video-header">
+                <h1>🎉 HAPPY NEW YEAR 2026! 🎉</h1>
+                <p>Welcome to a year of endless possibilities!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURATION =====
+        const TARGET_DATE = new Date('January 1, 2026 00:00:00').getTime();
+        
+        // Array of motivational messages
+        const MESSAGES = [
+            "This is your year! Embrace the possibilities of 2026.",
+            "2026 is full of new potentials and opportunities.",
+            "Dream big for 2026. Your aspirations await realization.",
+            "A new chapter begins in 2026. Write your story boldly.",
+            "Prepare for breakthroughs and successes in 2026.",
+            "2026 is your canvas. Paint a masterpiece of achievements.",
+            "Unlock new doors of opportunity in the coming year.",
+            "Growth, success, and joy await you in 2026.",
+            "Your journey to greatness accelerates in 2026.",
+            "New horizons, new goals, new triumphs in 2026.",
+            "2026 brings fresh starts and renewed purpose.",
+            "Step into 2026 with confidence and determination.",
+            "The future is bright. 2026 is yours to conquer.",
+            "Transform your dreams into reality in 2026.",
+            "A year of abundance and achievement approaches.",
+            "Your potential knows no bounds in 2026.",
+            "2026: A time for innovation and inspiration.",
+            "Elevate your life to new heights in 2026.",
+            "The best is yet to come. Welcome 2026 with open arms.",
+            "Make 2026 a year of unforgettable accomplishments."
+        ];
+        
+        // ===== DOM ELEMENTS =====
+        const container = document.querySelector('.container');
+        const daysElement = document.getElementById('days');
+        const hoursElement = document.getElementById('hours');
+        const minutesElement = document.getElementById('minutes');
+        const secondsElement = document.getElementById('seconds');
+        const messageElement = document.getElementById('dynamic-message');
+        const finalMinuteOverlay = document.getElementById('final-minute-overlay');
+        const giantSecondsElement = document.getElementById('giant-seconds');
+        const videoOverlay = document.getElementById('video-overlay');
+        
+        // ===== STATE VARIABLES =====
+        let messageIndex = 0;
+        let secondsCounter = 0;
+        let inFinalMinute = false;
+        let videoShown = false;
+        let countdownInterval;
+        
+        // ===== INITIALIZE =====
+        function init() {
+            updateCountdown();
+            startCountdownTimer();
+            console.log('🚀 Countdown to 2026 initialized');
+            console.log('🎬 Streamable video ready: https://streamable.com/e/r0guf3');
+        }
+        
+        // ===== COUNTDOWN FUNCTIONS =====
+        function startCountdownTimer() {
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+        
+        function updateCountdown() {
+            // Get current date and time
+            const now = new Date().getTime();
+            
+            // Calculate the time remaining
+            const timeRemaining = TARGET_DATE - now;
+            
+            // Calculate total seconds remaining
+            const totalSecondsRemaining = Math.floor(timeRemaining / 1000);
+            
+            // Check which phase we're in
+            if (totalSecondsRemaining <= 0) {
+                // PHASE 3: Show video celebration
+                if (!videoShown) {
+                    showVideoCelebration();
+                    videoShown = true;
+                }
+            } else if (totalSecondsRemaining <= 60) {
+                // PHASE 2: Show final 60 seconds countdown
+                if (!inFinalMinute) {
+                    showFinalMinute();
+                    inFinalMinute = true;
+                }
+                updateFinalSeconds(totalSecondsRemaining);
+            } else {
+                // PHASE 1: Show normal countdown
+                updateNormalCountdown(timeRemaining);
+            }
+        }
+        
+        function updateNormalCountdown(timeRemaining) {
+            // Calculate days, hours, minutes, seconds
+            const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            // Update the display with leading zeros
+            daysElement.textContent = days.toString().padStart(2, '0');
+            hoursElement.textContent = hours.toString().padStart(2, '0');
+            minutesElement.textContent = minutes.toString().padStart(2, '0');
+            secondsElement.textContent = seconds.toString().padStart(2, '0');
+            
+            // Add pulse animation to seconds
+            secondsElement.classList.add('pulse');
+            setTimeout(() => {
+                secondsElement.classList.remove('pulse');
+            }, 500);
+            
+            // Update message every 7 seconds
+            secondsCounter++;
+            if (secondsCounter >= 7) {
+                messageIndex = (messageIndex + 1) % MESSAGES.length;
+                messageElement.textContent = MESSAGES[messageIndex];
+                messageElement.classList.add('fade-in');
+                
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    messageElement.classList.remove('fade-in');
+                }, 1000);
+                
+                secondsCounter = 0;
+            }
+        }
+        
+        function showFinalMinute() {
+            // Hide the main container
+            container.style.opacity = '0';
+            container.style.pointerEvents = 'none';
+            
+            // Show the final minute overlay
+            finalMinuteOverlay.classList.add('active');
+            
+            console.log('🔄 Entered Final Minute Phase');
+        }
+        
+        function updateFinalSeconds(secondsRemaining) {
+            // Update the giant seconds display
+            const seconds = secondsRemaining % 60;
+            giantSecondsElement.textContent = seconds.toString().padStart(2, '0');
+            
+            // Add intense pulsing for the last 10 seconds
+            if (secondsRemaining <= 10) {
+                giantSecondsElement.classList.add('intense-pulse');
+                
+                // Change color for the last 5 seconds
+                if (secondsRemaining <= 5) {
+                    giantSecondsElement.style.color = '#ff0000';
+                    giantSecondsElement.style.textShadow = '0 0 90px rgba(255, 0, 0, 1)';
+                } else {
+                    giantSecondsElement.style.color = '#ff9900';
+                    giantSecondsElement.style.textShadow = '0 0 90px rgba(255, 153, 0, 1)';
+                }
+            } else {
+                giantSecondsElement.classList.remove('intense-pulse');
+                giantSecondsElement.style.color = '#d4af37';
+                giantSecondsElement.style.textShadow = '0 0 70px rgba(212, 175, 55, 0.9)';
+            }
+        }
+        
+        function showVideoCelebration() {
+            clearInterval(countdownInterval);
+            
+            // Hide final minute overlay
+            finalMinuteOverlay.classList.remove('active');
+            
+            // Show video celebration
+            setTimeout(() => {
+                videoOverlay.classList.add('active');
+            }, 500);
+            
+            // Streamable iframe will autoplay (muted)
+            console.log('🎬 Starting Streamable video celebration');
+            
+            // Create confetti effect
+            createConfetti();
+        }
+        
+        // ===== VISUAL EFFECTS =====
+        function createConfetti() {
+            const colors = ['#d4af37', '#f7ef8a', '#ff9900', '#ffffff', '#ffd700'];
+            
+            for (let i = 0; i < 200; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                
+                document.body.appendChild(confetti);
+                
+                // Animation
+                const animation = confetti.animate([
+                    { 
+                        top: '-10px', 
+                        opacity: 0, 
+                        transform: 'rotate(0deg) scale(0)' 
+                    },
+                    { 
+                        top: Math.random() * 80 + 10 + 'vh', 
+                        opacity: 1, 
+                        transform: `rotate(${Math.random() * 720}deg) scale(1)` 
+                    },
+                    { 
+                        top: '100vh', 
+                        opacity: 0, 
+                        transform: `rotate(${Math.random() * 1440}deg) scale(0)` 
+                    }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                });
+                
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+        
+        // ===== START =====
+        window.addEventListener('load', init);
+        
+        // Status log
+        console.log('================================');
+        console.log('🎆 COUNTDOWN TO 2026 - ACTIVE 🎆');
+        console.log('================================');
+        console.log('Target Date: January 1, 2026');
+        console.log('Video: Streamable.com/r0guf3');
+        console.log('Status: Waiting for 2026...');
+        console.log('================================');
+    </script>
+</body>
+</html>
